@@ -1,0 +1,85 @@
+import express from "express";
+import { closeDB, connectDB } from "./config/db.js";
+import dotenv from 'dotenv';
+import { env } from "./config/env.js"
+import cors from "cors"
+import postRoutes from "./routes/post.routes.js";
+import authRoutes from "./routes/auth.route.js"
+dotenv.config();
+
+process.on("uncaughtException", (err) => {
+    console.error(`❌ UNCAUGHT EXPECPTION! SHUTTING DOWN...`, err.name, err.message);
+    console.error(err.stack)
+    process.exit(1);
+})
+
+process.on("unhandledRejection", (err) => {
+    console.error(`❌ UNHANDLE REJECTION! SHUTTING DOWN...`, err);
+    if (typeof gracefulShutdown === " function") {
+        gracefulShutdown(unhandleRection)
+    } else {
+        process.exit(1)
+    }
+})
+
+
+
+
+const app = express();
+
+app.use(cors({
+    origin: env.coresOringins.length > 0 ? env.coresOringins : "*",
+    credential: true
+}))
+
+
+
+const port =env.PORT;
+
+connectDB();
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+app.use('/api/post', postRoutes);// http://localhost:5000/api/post/
+app.use('/api/auth', authRoutes);//http://localhost:5000/api/auth/login
+
+
+let server;
+
+(async () => {
+    try {
+        await connectDB();
+        server = app.listen(env.port, () => {
+            console.log(`✅ Blog database runing on port ${env.port} [${env.nodeEnv}]`)
+        })
+    } catch (err) {
+        console.error("❌failed to connect ", err.message)
+        process.exit(1)
+    }
+})();
+
+
+async function gracefulShutdown(signal){
+    console.log(`\n Signal: ${signal}. Cleaning up ....`)
+    try {
+        if (server) {
+            await new Promise((resolve) => server.close(resolve));
+            console.log("HTTP Serser closed")
+        }
+        await closeDB();
+        console.log("Database connection closed")
+        process.exit(signal === "uncaughtException" ? 1 : 0)
+    } catch (error) {
+        console.error("❌Error  during shutdown", err.message)
+        process.exit(1)
+    }
+}
+
+
+process.on("SIGINT",()=> gracefulShutdown("SIGINT"))
+process.on("SIGTERM",()=> gracefulShutdown("SIGTERM"))
+
+// app.listen(port, () => {
+//     console.log(`✅ Server is running on http://localhost:${port}`);
+// });
