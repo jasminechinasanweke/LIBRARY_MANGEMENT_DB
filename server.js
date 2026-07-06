@@ -42,9 +42,9 @@ connectDB();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-app.use('/api/post', postRoutes);// http://localhost:5000/api/post/
-app.use('/api/auth', authRoutes);//http://localhost:5000/api/auth/login
-app.use('/api/comment', commentRoutes);//http://localhost:5000/api/comment/add
+app.use('/api/post', postRoutes);// https://my-backend-3sme.onrender.com/api/post/
+app.use('/api/auth', authRoutes);//https://my-backend-3sme.onrender.com/api/auth/login
+app.use('/api/comment', commentRoutes);//https://my-backend-3sme.onrender.com/api/comment/add
 
 
 let server;
