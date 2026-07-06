@@ -1,14 +1,16 @@
 {
-  "name": "backend_class",
+  "name": "BACKEND_PROJECT_DB",
   "version": "1.0.0",
-  "description": "node js backend class",
-  "license": "ISC",
-  "author": "jasmine",
-  "main": "index.js",
+  "description": "Node.js Express MySQL CRUD API",
+  "main": "server.js",
   "type": "module",
   "scripts": {
-   "start":"node index.js"
+    "dev": "nodemon server.js",
+    "start": "node server.js"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cloudinary": "^1.41.3",

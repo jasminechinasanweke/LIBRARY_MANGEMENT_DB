@@ -5,6 +5,7 @@ import { env } from "./config/env.js"
 import cors from "cors"
 import postRoutes from "./routes/post.routes.js";
 import authRoutes from "./routes/auth.route.js"
+import commentRoutes from "./routes/comment.route.js"
 dotenv.config();
 
 process.on("uncaughtException", (err) => {
@@ -15,8 +16,8 @@ process.on("uncaughtException", (err) => {
 
 process.on("unhandledRejection", (err) => {
     console.error(`❌ UNHANDLE REJECTION! SHUTTING DOWN...`, err);
-    if (typeof gracefulShutdown === " function") {
-        gracefulShutdown(unhandleRection)
+    if (typeof gracefulShutdown === "function") {
+        gracefulShutdown(err)
     } else {
         process.exit(1)
     }
@@ -28,13 +29,13 @@ process.on("unhandledRejection", (err) => {
 const app = express();
 
 app.use(cors({
-    origin: env.coresOringins.length > 0 ? env.coresOringins : "*",
-    credential: true
+    origin: Array.isArray(env.corsOrigins) && env.corsOrigins.length > 0 ? env.corsOrigins : "*",
+    credentials: true
 }))
 
 
 
-const port =env.PORT;
+const port = env.port;
 
 connectDB();
 
@@ -43,6 +44,7 @@ app.use(express.json());
 
 app.use('/api/post', postRoutes);// http://localhost:5000/api/post/
 app.use('/api/auth', authRoutes);//http://localhost:5000/api/auth/login
+app.use('/api/comment', commentRoutes);//http://localhost:5000/api/comment/add
 
 
 let server;
@@ -71,7 +73,7 @@ async function gracefulShutdown(signal){
         console.log("Database connection closed")
         process.exit(signal === "uncaughtException" ? 1 : 0)
     } catch (error) {
-        console.error("❌Error  during shutdown", err.message)
+        console.error("❌Error  during shutdown", error.message)
         process.exit(1)
     }
 }
@@ -79,7 +81,3 @@ async function gracefulShutdown(signal){
 
 process.on("SIGINT",()=> gracefulShutdown("SIGINT"))
 process.on("SIGTERM",()=> gracefulShutdown("SIGTERM"))
-
-// app.listen(port, () => {
-//     console.log(`✅ Server is running on http://localhost:${port}`);
-// });
