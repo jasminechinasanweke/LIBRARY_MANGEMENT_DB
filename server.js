@@ -1,11 +1,14 @@
 import express from "express";
-import { closeDB, connectDB } from "./config/db.js";
+import { connectDB} from "./config/db.js";
 import dotenv from 'dotenv';
 import { env } from "./config/env.js"
 import cors from "cors"
-import postRoutes from "./routes/post.routes.js";
-import authRoutes from "./routes/auth.route.js"
-import commentRoutes from "./routes/comment.route.js"
+import userRoutes from "./routes/user.routes.js";
+import authorRoutes from "./routes/author.routes.js";
+import categoryRoutes from "./routes/category.routes.js";
+import bookRoutes from "./routes/book.routes.js";
+import borrowRoutes from "./routes/borrow.routes.js";
+import returnRouter from "./routes/returns.routes.js"
 dotenv.config();
 
 process.on("uncaughtException", (err) => {
@@ -37,16 +40,18 @@ app.use(cors({
 
 const port = env.port;
 
-connectDB();
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-app.use('/api/post', postRoutes);// https://my-backend-3sme.onrender.com/api/post/
-app.use('/api/auth', authRoutes);//https://my-backend-3sme.onrender.com/api/auth/login
-app.use('/api/comment', commentRoutes);//https://my-backend-3sme.onrender.com/api/comment/add
 
 
+app.use("/api/users", userRoutes);
+app.use("/api/authors", authorRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/books", bookRoutes);
+app.use("/api/borrows", borrowRoutes);
+app.use("/api/returns", returnRouter);
 let server;
 
 (async () => {

@@ -1,35 +1,30 @@
 import mongoose from "mongoose";
-import { env } from "./env.js"
-import dotenv from "dotenv";
-
-dotenv.config();
-
+import { env } from "./env.js";
 
 export async function connectDB() {
-  mongoose.set("strict", true)
-  mongoose.connection.on("connected", () => console.log("✅ connected to blog database"))
-  mongoose.connection.on("error", (err) => console.error(`❌MongoDB error:`, err.message))
-  mongoose.connection.on("disconnected", () => console.warn("🙁 Disconnected from datebase.Attempting to reconnected ......"))
+  mongoose.connection.on("connected", () =>
+    console.log("✅ Connected to MongoDB")
+  );
 
-  const options = {
-    autoIndex: !env.isProd,
-    maxPoolSize: 50,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeOutMs: 45000,
-  }
+  mongoose.connection.on("error", (err) =>
+    console.error("❌ MongoDB Error:", err.message)
+  );
+
+  mongoose.connection.on("disconnected", () =>
+    console.log("⚠️ MongoDB Disconnected")
+  );
+
   try {
-    await mongoose.connect(env.mongoUrI, options);
-  } catch (err) {
-    console.error(`Critical:failed to connect to MongoDB `, err.message);
-    process.exit(1);
-  }
-}
+    await mongoose.connect(env.mongoURI, {
+      autoIndex: !env.isProduction,
+      maxPoolSize: 50,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
 
-export async function closeDB(){
-  try{
-await mongoose.connection.close();
-console.log("✅ MongoDB connection closed safely");
-  }catch(err){
- console.error(` Error during MongoDB shutdown `, err.message);
+    console.log("Database Connected Successfully");
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
   }
 }

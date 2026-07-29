@@ -1,46 +1,60 @@
-import jwt from "jsonwebtoken"
-import dotenv from "dotenv"
-import User from "../models/user.model.js";
-import {env} from "../config/env.js"
+import jwt from "jsonwebtoken";
+import User from "../models/User.model.js";
+import { env } from "../config/env.js";
 
-
-dotenv.config();
-
-
+// Protect routes
 export const protect = async (req, res, next) => {
+  try {
     let token;
 
-    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
-        token = req.headers.authorization.split(" ")[1]
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer")
+    ) {
+      token = req.headers.authorization.split(" ")[1];
     }
-   
-    if (!token) {
-        return res.status(401).json({
-            message: "Not autorized,no token provided"
-        })
-    }
-    try {
-        const decode = jwt.verify(token, env.jwtAccessSecret);
-        const user = await User.findById(decode.id).select("-password")
-        console.log(user)
-        if (!user) {
-            return res.status(401).json({ message: "User not found" })
-        }
-        if (user.isBlocked) {
-            return res.status(403).json({ message: "Account has been blocked by admin" })
-        }
-        req.user = user;
-        next()
-    } catch (error) {
-        return res.status(401).json({ message: "Not authorized,token failed" })
-    }
-}
 
-export const authorization = (req, res, next) => {
-    if (!req.user) {
-        return res.status(401).json({ message: "Unauthorized" })
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Not authorized. Please login.",
+      });
     }
-    if (req.user.role !== "admin") {
-        return res.status(403).json({ message: "Access denied:Admin access only" })
+
+    // Verify token
+    const decoded = jwt.verify(token, env.jwtAccessSecret);
+
+    // Get user (without password)
+    const user = await User.findById(decoded.id).select("-password");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User not found.",
+      });
     }
-}
+
+    req.user = user;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token.",
+    });
+  }
+};
+
+// Role authorization
+export const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: `Role '${req.user.role}' is not allowed to access this route.`,
+      });
+    }
+
+    next();
+  };
+};

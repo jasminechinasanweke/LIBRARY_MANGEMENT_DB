@@ -7,16 +7,16 @@ import {env} from "../config/env.js"
 dotenv.config()
 
 cloudinary.config({
-    cloud_name:env.cloudinaryclouldName,
-    api_key:env.cloudinaryApiKey,
-    api_secret:env.cloudinaryApiKeySecret,
-})
+    cloud_name: env.cloudinaryCloudName,
+    api_key: env.cloudinaryApiKey,
+    api_secret: env.cloudinaryApiKeySecret,
+});
 
 const storage = new CloudinaryStorage({
     cloudinary,
     params:{
         folder:"blog_posts",
-        allow_formats:["jpg","jpeg","png","webp"]
+        allowed_formats: ["jpg", "jpeg", "png", "webp"]
     }
 })
 
