@@ -1,4 +1,4 @@
-import Book from "../models/books.model.js"
+import Book from "../models/Books.model.js"
 
 // Create Book
 export const createBook = async (req, res) => {

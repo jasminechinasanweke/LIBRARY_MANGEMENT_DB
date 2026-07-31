@@ -1,4 +1,4 @@
-import Author from "../models/author.model.js";
+import Author from "../models/Author.model.js";
 
 // Create Author
 export const createAuthor = async (req, res) => {
